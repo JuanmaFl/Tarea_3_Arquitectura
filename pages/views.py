@@ -3,11 +3,14 @@ from django.views import View
 from django import forms
 from .models import Product
 from django.contrib import messages
-from django.shortcuts import render
 from django.http import HttpResponse
 from django.views.generic import TemplateView
 
-# Create your views here.
+
+# ==============================
+#   VISTAS ESTÁTICAS
+# ==============================
+
 class HomePageView(TemplateView):
     template_name = 'pages/home.html'
 
@@ -25,6 +28,7 @@ class AboutPageView(TemplateView):
         })
         return context
 
+
 class ContactPageView(TemplateView):
     template_name = "pages/contact.html"
 
@@ -40,7 +44,11 @@ class ContactPageView(TemplateView):
         })
         return context
 
-# Productos predeterminados (hardcodeados en memoria)
+
+# ==============================
+#   PRODUCTOS (HARDCODEADOS + BD)
+# ==============================
+
 class ProductData:
     products = [
         {"id": "1", "name": "TV", "description": "Best TV", "price": "1200.00"},
@@ -50,13 +58,19 @@ class ProductData:
     ]
 
 
-# Formulario para crear productos
+# ==============================
+#   FORMULARIO PRODUCTO
+# ==============================
+
 class ProductForm(forms.ModelForm):
+    name = forms.CharField(required=True)
+    price = forms.FloatField(required=True)
+
     class Meta:
         model = Product
         fields = ["name", "description", "price"]
 
-    # Validación personalizada para price
+    # Validación personalizada para el campo precio
     def clean_price(self):
         price = self.cleaned_data.get("price")
         if price is not None and price <= 0:
@@ -64,8 +78,11 @@ class ProductForm(forms.ModelForm):
         return price
 
 
+# ==============================
+#   VISTAS DE PRODUCTOS
+# ==============================
 
-# Vista para listar TODOS los productos (hardcodeados + BD)
+# Listar todos los productos
 class ProductIndexView(View):
     template_name = "products/index.html"
 
@@ -82,8 +99,7 @@ class ProductIndexView(View):
         return render(request, self.template_name, viewData)
 
 
-
-# Vista para mostrar detalle de un producto
+# Mostrar detalle de un producto
 class ProductShowView(View):
     template_name = "products/show.html"
 
@@ -98,8 +114,8 @@ class ProductShowView(View):
         viewData = {"title": "Product details", "product": product}
         return render(request, self.template_name, viewData)
 
-# Vista para crear un producto desde el form
-# Vista para crear un producto desde el form
+
+# Crear producto con formulario
 class ProductCreateView(View):
     template_name = "products/create.html"
 
@@ -112,7 +128,7 @@ class ProductCreateView(View):
         form = ProductForm(request.POST)
         if form.is_valid():
             form.save()
-            # 👇 en vez de redirect mostramos la nueva página de éxito
+            # Vista de éxito
             return render(request, "products/success.html", {
                 "title": "Product created",
                 "message": "Product created successfully!"
@@ -120,4 +136,3 @@ class ProductCreateView(View):
         else:
             viewData = {"title": "Create product", "form": form}
             return render(request, self.template_name, viewData)
-

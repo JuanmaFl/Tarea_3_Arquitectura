@@ -23,6 +23,11 @@
                     <strong>Price:</strong> {{ product.price }}
                 </p>
                 {% endif %}
+
+                {% for comment in product.comment_set.all %}
+                - {{ comment.description }}<br />
+                {% endfor %}
+
             </div>
         </div>
     </div>
